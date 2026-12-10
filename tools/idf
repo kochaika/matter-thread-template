@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+# Run idf.py with this project's ESP-IDF + esp-matter environment, from any fresh shell.
+#
+#   tools/idf build                 compile (the only thing the coding agent may run)
+#   tools/idf flash monitor         flash and watch logs (you, not the agent)
+#   tools/idf menuconfig
+#   tools/idf env                   print the resolved toolchain paths
+#   tools/idf shell                 open a sub-shell with the environment loaded
+#
+# Versions come from .idf-env in the project root.
+
+set -euo pipefail
+
+PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$PROJECT_DIR"
+
+# shellcheck source=/dev/null
+source "$PROJECT_DIR/.idf-env"
+: "${IDF_VERSION:?IDF_VERSION is not set in .idf-env}"
+: "${ESP_MATTER_PATH:?ESP_MATTER_PATH is not set in .idf-env}"
+
+IDF_TOOLS_DIR="${IDF_TOOLS_PATH:-$HOME/.espressif/tools}"
+ACTIVATE="$IDF_TOOLS_DIR/activate_idf_${IDF_VERSION}.sh"
+
+die() { echo "tools/idf: $*" >&2; exit 1; }
+
+[[ -f "$ACTIVATE" ]] || die "ESP-IDF $IDF_VERSION not found ($ACTIVATE). Install it with EIM or fix IDF_VERSION in .idf-env."
+[[ -f "$ESP_MATTER_PATH/export.sh" ]] || die "esp-matter not found at $ESP_MATTER_PATH. Fix ESP_MATTER_PATH in .idf-env."
+
+# --- Guard: the coding agent may build, never touch the device ---------------------------
+# Claude Code sets CLAUDECODE=1 in the shells it runs. This is a second line of defence next
+# to the deny rules in .claude/settings.json.
+if [[ -n "${CLAUDECODE:-}" ]]; then
+    for arg in "$@"; do
+        case "$arg" in
+            flash|app-flash|bootloader-flash|partition-table-flash|encrypted-flash|encrypted-app-flash|\
+            monitor|erase-flash|erase_flash|erase-otadata|read-otadata|dfu-flash|uf2|-p|--port|shell)
+                die "'$arg' touches the device or opens an interactive shell; the agent is not allowed to run it. Ask the user." ;;
+            --port=*|-p*)
+                die "device access is not allowed for the agent." ;;
+        esac
+    done
+fi
+
+# --- Load the environment -----------------------------------------------------------------
+# EIM's activate script refuses to run unless it is sourced from an interactive shell, but
+# with -e it prints KEY=VALUE pairs we can export ourselves (quietly).
+while IFS= read -r line; do
+    key="${line%%=*}"
+    value="${line#*=}"
+    case "$key" in
+        PATH)        export PATH="$value:$PATH" ;;
+        SYSTEM_PATH) ;;
+        "")          ;;
+        *)           export "$key=$value" ;;
+    esac
+done < <(sh "$ACTIVATE" -e)
+
+: "${IDF_PATH:?activate script did not provide IDF_PATH}"
+: "${IDF_PYTHON_ENV_PATH:?activate script did not provide IDF_PYTHON_ENV_PATH}"
+export VIRTUAL_ENV="$IDF_PYTHON_ENV_PATH"
+export PATH="$IDF_PYTHON_ENV_PATH/bin:$PATH"
+
+export ESP_MATTER_PATH
+# shellcheck source=/dev/null
+source "$ESP_MATTER_PATH/export.sh" >/dev/null
+
+[[ -n "${ESPPORT:-}" ]] && export ESPPORT
+
+IDF_PY=("$IDF_PYTHON_ENV_PATH/bin/python3" "$IDF_PATH/tools/idf.py")
+
+case "${1:-}" in
+    env)
+        echo "project         $PROJECT_DIR"
+        echo "IDF_VERSION     $IDF_VERSION"
+        echo "IDF_PATH        $IDF_PATH"
+        echo "ESP_MATTER_PATH $ESP_MATTER_PATH"
+        echo "python          $("${IDF_PY[0]}" --version 2>&1)"
+        echo "compiler        $(command -v riscv32-esp-elf-gcc || echo 'not found')"
+        echo "ESPPORT         ${ESPPORT:-auto-detect}"
+        ;;
+    shell)
+        echo "ESP-IDF $IDF_VERSION + esp-matter ($ESP_MATTER_PATH) loaded. 'exit' to leave."
+        export PATH="$IDF_PATH/tools:$PATH"   # idf.py, run by the venv's python
+        exec "${SHELL:-/bin/zsh}" -i
+        ;;
+    "")
+        sed -n '2,11p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+        ;;
+    *)
+        exec "${IDF_PY[@]}" "$@"
+        ;;
+esac

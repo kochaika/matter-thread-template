@@ -1,0 +1,39 @@
+# ESP32-C6 / XIAO / this device. Applied after sdkconfig.defaults; wins on conflicts.
+
+# Device identification. 0xFFF1 is the CSA test vendor ID, accepted by Apple/Google Home and
+# Home Assistant as an uncertified device. CHANGE the product ID for every new device so
+# controllers don't confuse two of your devices. Must match esp-matter-mfg-tool -v / -p.
+CONFIG_DEVICE_VENDOR_ID=0xFFF1
+CONFIG_DEVICE_PRODUCT_ID=0x8000
+
+# NimBLE tuning for the C6 (BLE stays up after commissioning)
+CONFIG_BT_NIMBLE_EXT_ADV=n
+CONFIG_BT_NIMBLE_HCI_EVT_BUF_SIZE=70
+CONFIG_USE_BLE_ONLY_FOR_COMMISSIONING=n
+
+# FreeRTOS legacy API names (used by some esp-matter helpers)
+CONFIG_FREERTOS_ENABLE_BACKWARD_COMPATIBILITY=y
+
+# OpenThread
+CONFIG_OPENTHREAD_ENABLED=y
+CONFIG_OPENTHREAD_SRP_CLIENT=y
+CONFIG_OPENTHREAD_DNS_CLIENT=y
+CONFIG_OPENTHREAD_LOG_LEVEL_DYNAMIC=n
+CONFIG_OPENTHREAD_LOG_LEVEL_NOTE=y
+CONFIG_OPENTHREAD_CLI=n
+
+# lwIP for OpenThread
+CONFIG_LWIP_IPV6_AUTOCONFIG=n
+CONFIG_LWIP_IPV6_NUM_ADDRESSES=8
+CONFIG_LWIP_MULTICAST_PING=y
+
+# mDNS (OpenThread SRP instead of minimal mDNS)
+CONFIG_USE_MINIMAL_MDNS=n
+CONFIG_ENABLE_EXTENDED_DISCOVERY=y
+
+# Thread only: no Wi-Fi station, no soft-AP driver support
+CONFIG_ENABLE_WIFI_STATION=n
+CONFIG_ESP_WIFI_SOFTAP_SUPPORT=n
+
+# CHIP shell off (the console stays available for logs)
+CONFIG_ENABLE_CHIP_SHELL=n

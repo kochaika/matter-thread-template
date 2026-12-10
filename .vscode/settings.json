@@ -1,0 +1,29 @@
+{
+    // C/C++ language support comes from clangd; .clangd points it at build/compile_commands.json.
+    // Microsoft's IntelliSense is disabled: it struggles with the connectedhomeip SDK.
+    "clangd.path": "${workspaceFolder}/tools/clangd",
+    "clangd.arguments": [
+        "--query-driver=**/riscv32-esp-elf-*",
+        "--background-index",
+        "--header-insertion=never",
+        "--clang-tidy=false"
+    ],
+    "C_Cpp.intelliSenseEngine": "disabled",
+
+    "files.associations": {
+        "sdkconfig*": "properties",
+        ".idf-env": "shellscript"
+    },
+    "files.watcherExclude": {
+        "**/build/**": true,
+        "**/managed_components/**": true
+    },
+    "search.exclude": {
+        "**/build": true,
+        "**/managed_components": true
+    },
+
+    // If the optional ESP-IDF extension is installed, keep it from asking to set itself up:
+    // building goes through tools/idf (see .vscode/tasks.json).
+    "idf.showOnboardingOnInit": false
+}

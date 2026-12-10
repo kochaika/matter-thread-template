@@ -1,0 +1,23 @@
+# clangd reads build/compile_commands.json, which is written for GCC. Drop the GCC-only flags
+# clang rejects. The target (riscv32-esp-elf) comes from the compiler name via --query-driver.
+CompileFlags:
+  CompilationDatabase: build
+  Remove:
+    - -fstrict-volatile-bitfields
+    - -fno-tree-switch-conversion
+    - -fno-shrink-wrap
+    - -freorder-blocks
+    - -fzero-init-padding-bits=*
+    - -fno-malloc-dce
+    - -specs=*
+    - -mtune=*
+    - -mdisable-hardware-atomics
+    - -Wno-old-style-declaration
+    - -Wno-format-overflow
+    - -Wno-format-truncation
+    - -Wno-stringop-truncation
+    - -Wno-error=format-nonliteral
+Diagnostics:
+  UnusedIncludes: None
+  Suppress:
+    - unknown_warning_option

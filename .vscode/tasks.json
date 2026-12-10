@@ -1,0 +1,56 @@
+{
+    // Every task goes through tools/idf, which loads ESP-IDF and esp-matter from .idf-env.
+    // Cmd+Shift+B builds. "Tasks: Run Task" lists the rest.
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Build",
+            "type": "shell",
+            "command": "${workspaceFolder}/tools/idf build",
+            "group": { "kind": "build", "isDefault": true },
+            "problemMatcher": {
+                "base": "$gcc",
+                "fileLocation": "absolute"
+            }
+        },
+        {
+            "label": "Flash + Monitor",
+            "type": "shell",
+            "command": "${workspaceFolder}/tools/idf flash monitor",
+            "problemMatcher": { "base": "$gcc", "fileLocation": "absolute" },
+            "presentation": { "focus": true, "panel": "dedicated" }
+        },
+        {
+            "label": "Monitor",
+            "type": "shell",
+            "command": "${workspaceFolder}/tools/idf monitor",
+            "problemMatcher": [],
+            "presentation": { "focus": true, "panel": "dedicated" }
+        },
+        {
+            "label": "Menuconfig",
+            "type": "shell",
+            "command": "${workspaceFolder}/tools/idf menuconfig",
+            "problemMatcher": [],
+            "presentation": { "focus": true, "panel": "dedicated" }
+        },
+        {
+            "label": "Size",
+            "type": "shell",
+            "command": "${workspaceFolder}/tools/idf size",
+            "problemMatcher": []
+        },
+        {
+            "label": "Erase flash (wipes fabrics, Thread credentials, factory data)",
+            "type": "shell",
+            "command": "${workspaceFolder}/tools/idf erase-flash",
+            "problemMatcher": []
+        },
+        {
+            "label": "Fullclean",
+            "type": "shell",
+            "command": "${workspaceFolder}/tools/idf fullclean",
+            "problemMatcher": []
+        }
+    ]
+}

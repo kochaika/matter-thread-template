@@ -1,0 +1,16 @@
+# Toolchain pins for this project. tools/idf reads this file; nothing else does.
+#
+# IDF_VERSION   : an ESP-IDF installed by EIM. Must match a script named
+#                 ~/.espressif/tools/activate_idf_<IDF_VERSION>.sh
+# ESP_MATTER_PATH: an esp-matter checkout whose install.sh was run with that IDF active.
+#                 An ESP_MATTER_PATH already set in your shell wins over the default here.
+# ESPPORT       : optional serial port for flash/monitor; idf.py auto-detects when unset.
+#
+# All variables tools/idf sets, and how to build without it: README "Environment variables".
+#
+# Upgrading: install the new IDF with EIM, clone the new esp-matter release next to the old
+# one (e.g. ~/esp-matter-v1.5), run its install.sh, then change these two lines.
+
+IDF_VERSION=v5.5.2
+ESP_MATTER_PATH="${ESP_MATTER_PATH:-$HOME/esp-matter}"
+# ESPPORT=/dev/cu.usbmodem2101

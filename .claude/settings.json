@@ -1,0 +1,32 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(tools/idf build*)",
+      "Bash(./tools/idf build*)",
+      "Bash(tools/idf env)",
+      "Bash(./tools/idf env)",
+      "Bash(tools/idf size*)",
+      "Bash(./tools/idf size*)",
+      "Bash(tools/idf compdb)",
+      "Bash(./tools/idf compdb)",
+      "Bash(tools/idf reconfigure)",
+      "Bash(./tools/idf reconfigure)",
+      "Read(~/esp-matter/**)",
+      "Read(~/.espressif/**)"
+    ],
+    "deny": [
+      "Bash(*flash*)",
+      "Bash(*monitor*)",
+      "Bash(*erase*)",
+      "Bash(*esptool*)",
+      "Bash(*espefuse*)",
+      "Bash(*esp-matter-mfg-tool*)",
+      "Bash(*/dev/cu.*)",
+      "Bash(*/dev/tty.*)",
+      "Bash(*screen /dev*)",
+      "Bash(*miniterm*)",
+      "Bash(tools/idf shell*)",
+      "Bash(./tools/idf shell*)"
+    ]
+  }
+}

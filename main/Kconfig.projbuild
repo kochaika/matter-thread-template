@@ -1,0 +1,31 @@
+menu "Template Device"
+
+    config TEMPLATE_LED_GPIO
+        int "LED GPIO"
+        default 15
+        range 0 30
+        help
+            GPIO driving the light. 15 is the XIAO ESP32-C6's built-in yellow user LED.
+            Never use 3 or 14 (RF switch / antenna select) or 9 (BOOT button).
+
+    config TEMPLATE_LED_ACTIVE_LOW
+        bool "LED is active low"
+        default y
+        help
+            The XIAO's user LED is wired to 3V3 and lights when the pin is driven LOW.
+            Turn this off for an LED wired from the pin to GND.
+
+    config TEMPLATE_USE_EXTERNAL_ANTENNA
+        bool "Use the external U.FL antenna"
+        default n
+        help
+            The XIAO ESP32-C6 has an FM8625H RF switch: GPIO3 enables it, GPIO14 selects the
+            antenna (0 = onboard ceramic, 1 = U.FL). Enable only if a U.FL antenna is fitted.
+
+    config ENABLE_MEMORY_PROFILING
+        bool "Enable Memory Profiling"
+        default n
+        help
+            Print heap statistics at boot, commissioning and idle (MEMORY_PROFILER_DUMP_HEAP_STAT).
+
+endmenu

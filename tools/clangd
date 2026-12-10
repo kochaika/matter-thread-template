@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Launch the newest esp-clang clangd that EIM installed (it knows the riscv32-esp-elf target),
+# falling back to any clangd on PATH. VS Code points clangd.path here so settings stay
+# machine-independent.
+set -euo pipefail
+tools="${IDF_TOOLS_PATH:-$HOME/.espressif/tools}"
+clangd="$(ls -1d "$tools"/esp-clang/*/esp-clang/bin/clangd 2>/dev/null | sort -V | tail -1 || true)"
+[[ -x "$clangd" ]] || clangd="$(command -v clangd)"
+exec "$clangd" "$@"
