@@ -6,6 +6,8 @@ Matter-over-Thread firmware for a Seeed XIAO ESP32-C6, built on esp-matter + ESP
 
 - Build **only** with `tools/idf build` from the project root. It loads ESP-IDF and esp-matter
   from `.idf-env` in a fresh shell; never source EIM scripts or call `idf.py` directly.
+- `tools/idf -V debug build` builds the debug variant (`sdkconfig.defaults.debug` on top: CHIP
+  shell on the USB-C console) in `build-debug/`. Code for it sits under `#if CONFIG_ENABLE_CHIP_SHELL`.
 - No `set-target` needed: the target comes from `CONFIG_IDF_TARGET` in `sdkconfig.defaults`.
 - Builds fail at CMake configure in a git repo with **no commits** (esp_insights runs
   `git describe`). If you see `head-ref ... No such file`, tell the user to make a first commit.
@@ -23,6 +25,10 @@ paste the relevant part of the monitor log.
 Why: the board is often commissioned into the user's home. Writing factory data or erasing nvs
 (0x10000) wipes the Thread credentials and every fabric, and a bad flash can take a device
 offline that the user then has to re-pair by hand.
+
+## Git
+
+**Never commit, stage or push.** The user reviews and commits everything that goes into git.
 
 ## Reference sources (read-only)
 

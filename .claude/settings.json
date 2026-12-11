@@ -2,7 +2,9 @@
   "permissions": {
     "allow": [
       "Bash(tools/idf build*)",
+      "Bash(tools/idf -V * build*)",
       "Bash(./tools/idf build*)",
+      "Bash(./tools/idf -V * build*)",
       "Bash(tools/idf env)",
       "Bash(./tools/idf env)",
       "Bash(tools/idf size*)",
@@ -15,18 +17,30 @@
       "Read(~/.espressif/**)"
     ],
     "deny": [
-      "Bash(*flash*)",
-      "Bash(*monitor*)",
-      "Bash(*erase*)",
+      "Bash(*idf.py*flash*)",
+      "Bash(*idf.py*monitor*)",
+      "Bash(*idf.py*erase*)",
+      "Bash(*idf.py*-p *)",
+      "Bash(*idf.py*--port*)",
+      "Bash(*tools/idf*flash*)",
+      "Bash(*tools/idf*monitor*)",
+      "Bash(*tools/idf*erase*)",
+      "Bash(*tools/idf*-p *)",
+      "Bash(*tools/idf*--port*)",
+      "Bash(*tools/idf shell*)",
       "Bash(*esptool*)",
       "Bash(*espefuse*)",
+      "Bash(*espsecure*)",
+      "Bash(*parttool*)",
+      "Bash(*otatool*)",
+      "Bash(*esp_idf_monitor*)",
       "Bash(*esp-matter-mfg-tool*)",
       "Bash(*/dev/cu.*)",
       "Bash(*/dev/tty.*)",
       "Bash(*screen /dev*)",
       "Bash(*miniterm*)",
-      "Bash(tools/idf shell*)",
-      "Bash(./tools/idf shell*)"
+      "Bash(*minicom*)",
+      "Read(//dev/**)"
     ]
   }
 }

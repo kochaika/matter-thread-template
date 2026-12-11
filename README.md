@@ -101,11 +101,34 @@ tools/idf shell                # sub-shell with idf.py on PATH, for anything els
 | `main/Kconfig.projbuild` | declares this project's options (*Template Device* in menuconfig) |
 | `sdkconfig.defaults` | common Matter settings, and the target (`CONFIG_IDF_TARGET`) |
 | `sdkconfig.defaults.esp32c6` | chip, radio and device settings: product ID, Thread, Wi-Fi off; wins on conflicts |
+| `sdkconfig.defaults.debug` | debug overlay, only with `tools/idf -V debug` (see below) |
 | `sdkconfig` | generated, every option resolved; what the build uses; not in git |
 
 The defaults files only apply when `sdkconfig` is generated: after editing one, delete
-`sdkconfig` and build. Menuconfig edits `sdkconfig` only, so copy any change you want to keep
-into a defaults file.
+`sdkconfig` (for the debug build: `build-debug/sdkconfig`) and build. Menuconfig edits
+`sdkconfig` only, so copy any change you want to keep into a defaults file.
+
+### Debug build: Matter shell on USB-C
+
+`tools/idf -V debug <command>` builds a second firmware from the same sources, with
+`sdkconfig.defaults.debug` applied last. It lives in `build-debug/` with its own
+`build-debug/sdkconfig`, so the release `build/` and `sdkconfig` are never touched. The debug
+build moves the primary console to the USB-C port (logs **and** input; UART0 on D6/D7 goes quiet)
+and turns on the CHIP shell with the OpenThread CLI.
+
+```bash
+tools/idf -V debug build            # VS Code: task "Build (debug)"
+tools/idf -V debug flash monitor    # VS Code: task "Flash + Monitor (debug)"
+tools/idf flash monitor             # back to the release firmware
+```
+
+What gets flashed is decided by `-V`, nothing else. In the monitor press Enter for the prompt:
+`matter help`, `matter esp attribute get 0x1 0x6 0x0`, `matter esp ot_cli state`,
+`matter onboardingcodes ble`, `matter esp factoryreset`.
+
+Another variant is just another file: `sdkconfig.defaults.<name>` → `tools/idf -V <name> build`.
+clangd keeps reading the release `build/`, so code under `#if CONFIG_ENABLE_CHIP_SHELL` shows
+as inactive in the editor.
 
 ### Environment variables
 

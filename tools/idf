@@ -6,6 +6,8 @@
 #   tools/idf menuconfig
 #   tools/idf env                   print the resolved toolchain paths
 #   tools/idf shell                 open a sub-shell with the environment loaded
+#   tools/idf -V debug <command>    same, for a variant: adds sdkconfig.defaults.debug on top,
+#                                   builds in build-debug/ with its own build-debug/sdkconfig
 #
 # Versions come from .idf-env in the project root.
 
@@ -69,6 +71,20 @@ source "$ESP_MATTER_PATH/export.sh" >/dev/null
 
 IDF_PY=("$IDF_PYTHON_ENV_PATH/bin/python3" "$IDF_PATH/tools/idf.py")
 
+# --- Build variant: -V <name> / --variant <name> --------------------------------------------
+# Layers sdkconfig.defaults.<name> after sdkconfig.defaults(.esp32c6) in a separate build dir
+# with a separate sdkconfig, so release and variant never overwrite each other.
+if [[ "${1:-}" == "-V" || "${1:-}" == "--variant" ]]; then
+    variant="${2:-}"
+    [[ -n "$variant" ]] || die "$1 needs a name, e.g. '$1 debug'."
+    [[ -f "sdkconfig.defaults.$variant" ]] || die "no sdkconfig.defaults.$variant for variant '$variant'."
+    [[ "$variant" != esp32* ]] || die "'$variant' is a target file, not a variant."
+    shift 2
+    IDF_PY+=(-B "build-$variant"
+             -D "SDKCONFIG=build-$variant/sdkconfig"
+             -D "SDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.defaults.$variant")
+fi
+
 case "${1:-}" in
     env)
         echo "project         $PROJECT_DIR"
@@ -85,7 +101,7 @@ case "${1:-}" in
         exec "${SHELL:-/bin/zsh}" -i
         ;;
     "")
-        sed -n '2,11p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+        sed -n '2,13p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
         ;;
     *)
         exec "${IDF_PY[@]}" "$@"

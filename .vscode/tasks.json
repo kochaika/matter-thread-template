@@ -21,6 +21,21 @@
             "presentation": { "focus": true, "panel": "dedicated" }
         },
         {
+            // Debug variant: sdkconfig.defaults.debug on top, built in build-debug/
+            "label": "Build (debug)",
+            "type": "shell",
+            "command": "${workspaceFolder}/tools/idf -V debug build",
+            "group": "build",
+            "problemMatcher": { "base": "$gcc", "fileLocation": "absolute" }
+        },
+        {
+            "label": "Flash + Monitor (debug)",
+            "type": "shell",
+            "command": "${workspaceFolder}/tools/idf -V debug flash monitor",
+            "problemMatcher": { "base": "$gcc", "fileLocation": "absolute" },
+            "presentation": { "focus": true, "panel": "dedicated" }
+        },
+        {
             "label": "Monitor",
             "type": "shell",
             "command": "${workspaceFolder}/tools/idf monitor",

@@ -20,6 +20,9 @@
 #if CHIP_DEVICE_CONFIG_ENABLE_THREAD
 #include <platform/ESP32/OpenthreadLauncher.h>
 #endif
+#if CONFIG_ENABLE_CHIP_SHELL
+#include <esp_matter_console.h>
+#endif
 
 #include <app/server/CommissioningWindowManager.h>
 #include <app/server/Server.h>
@@ -167,4 +170,15 @@ extern "C" void app_main()
 
     /* Drive the LED from the restored attribute value */
     app_driver_light_set_defaults(light_endpoint_id);
+
+#if CONFIG_ENABLE_CHIP_SHELL
+    /* Debug build only (sdkconfig.defaults.debug): `matter ...` shell on the primary console */
+    esp_matter::console::diagnostics_register_commands();
+    esp_matter::console::factoryreset_register_commands();
+    esp_matter::console::attribute_register_commands();
+#if CONFIG_OPENTHREAD_CLI
+    esp_matter::console::otcli_register_commands();
+#endif
+    esp_matter::console::init();
+#endif
 }

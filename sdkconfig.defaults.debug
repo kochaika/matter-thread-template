@@ -1,0 +1,11 @@
+# Debug overlay, applied after sdkconfig.defaults and sdkconfig.defaults.esp32c6.
+# Build and flash it with `tools/idf -V debug build` / `tools/idf -V debug flash monitor`.
+# It gets its own build-debug/ and build-debug/sdkconfig; the release build is untouched.
+
+# Primary console on the USB-C port (USB-Serial-JTAG): logs AND shell input go there.
+# UART0 (XIAO D6/D7) is silent in this build.
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+
+# Matter shell (`matter help`) and OpenThread CLI inside it (`matter esp ot_cli state`)
+CONFIG_ENABLE_CHIP_SHELL=y
+CONFIG_OPENTHREAD_CLI=y
