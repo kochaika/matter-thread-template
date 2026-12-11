@@ -23,3 +23,6 @@ CONFIG_USE_MINIMAL_MDNS=n
 # Thread only: no Wi-Fi station, no soft-AP driver support
 CONFIG_ENABLE_WIFI_STATION=n
 CONFIG_ESP_WIFI_SOFTAP_SUPPORT=n
+
+# RF switch: route the radio to the U.FL connector (a U.FL antenna must be fitted)
+CONFIG_TEMPLATE_USE_EXTERNAL_ANTENNA=y
